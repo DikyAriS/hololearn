@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <defs>
+    <radialGradient id="bg-atom" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#182f42"/>
+      <stop offset="100%" stop-color="#0d1722"/>
+    </radialGradient>
+    <radialGradient id="nucleus-grad" cx="40%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#ffd460"/>
+      <stop offset="60%" stop-color="#f38181"/>
+      <stop offset="100%" stop-color="#95389e"/>
+    </radialGradient>
+    <radialGradient id="electron-grad" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#62cdd4"/>
+      <stop offset="100%" stop-color="#276d75"/>
+    </radialGradient>
+    <filter id="glow-a" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="3" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+  <rect width="160" height="160" rx="24" fill="url(#bg-atom)"/>
+  <!-- Central Nucleus -->
+  <circle cx="80" cy="80" r="16" fill="url(#nucleus-grad)" filter="url(#glow-a)"/>
+  <circle cx="75" cy="75" r="5" fill="#ffeaa7" opacity="0.8"/>
+  <!-- Orbital 1 -->
+  <ellipse cx="80" cy="80" rx="60" ry="22" fill="none" stroke="#55bfc6" stroke-width="1.8" opacity="0.75" transform="rotate(0 80 80)"/>
+  <circle cx="138" cy="80" r="5" fill="url(#electron-grad)" filter="url(#glow-a)"/>
+  <!-- Orbital 2 -->
+  <ellipse cx="80" cy="80" rx="60" ry="22" fill="none" stroke="#8680b5" stroke-width="1.8" opacity="0.75" transform="rotate(60 80 80)"/>
+  <circle cx="52" cy="35" r="5" fill="#9993ca" filter="url(#glow-a)"/>
+  <!-- Orbital 3 -->
+  <ellipse cx="80" cy="80" rx="60" ry="22" fill="none" stroke="#55bfc6" stroke-width="1.8" opacity="0.75" transform="rotate(-60 80 80)"/>
+  <circle cx="52" cy="125" r="5" fill="url(#electron-grad)" filter="url(#glow-a)"/>
+</svg>

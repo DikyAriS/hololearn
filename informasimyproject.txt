@@ -1,0 +1,700 @@
+# HOLOLEARN
+## Complete Project Brief, System Architecture & Technical Requirements
+
+## 1. Identitas Proyek
+
+**Nama proyek:** HOLOLEARN
+
+**Jenis proyek:** Website edukasi interaktif yang terintegrasi dengan perangkat hologram berbasis ESP32-S3.
+
+**Tujuan utama proyek:**
+
+HOLOLEARN dikembangkan untuk membantu dosen atau guru menyampaikan materi pembelajaran melalui media visual hologram, teks penjelasan, dan audio narasi.
+
+Website berfungsi sebagai pusat pengelolaan materi dan kontrol perangkat. Pengguna dapat mengunggah materi pembelajaran, menulis penjelasan, kemudian mengirimkan materi tersebut ke perangkat HOLOLEARN untuk ditampilkan.
+
+Proyek ini ditujukan untuk demonstrasi dan penggunaan dalam kegiatan pendidikan, termasuk presentasi perkuliahan dan pembelajaran sekolah dasar.
+
+Website harus memiliki kualitas visual yang sangat baik, profesional, modern, premium, dan benar-benar berfungsi sesuai tujuan proyek.
+
+Website bukan sekadar landing page atau halaman promosi. Website merupakan aplikasi yang digunakan untuk mengoperasikan sistem HOLOLEARN.
+
+---
+
+## 2. Konsep Utama HOLOLEARN
+
+HOLOLEARN memiliki tiga output utama:
+
+1. **Visual hologram:** gambar atau video ditampilkan melalui TFT utama yang digunakan pada perangkat hologram.
+2. **Penjelasan teks:** materi penjelasan ditampilkan pada TFT kedua.
+3. **Audio narasi:** penjelasan materi dibacakan melalui speaker.
+
+Website menjadi tempat dosen atau guru menyiapkan dan mengendalikan materi tersebut.
+
+Contoh penggunaan:
+
+Dosen ingin menjelaskan materi tentang tata surya.
+
+Dosen membuka website HOLOLEARN, membuat materi baru, mengunggah video planet, dan menulis penjelasan tentang planet yang sedang ditampilkan.
+
+Setelah materi siap, dosen menekan tombol tampilkan.
+
+Perangkat HOLOLEARN menerima perintah, menampilkan video pada TFT hologram, menampilkan penjelasan pada TFT kedua, dan memutar audio narasi apabila fitur audio sudah terintegrasi.
+
+Seluruh proses harus dirancang agar mudah digunakan oleh pengguna nonteknis.
+
+---
+
+## 3. Spesifikasi Perangkat ESP32-S3
+
+Perangkat yang digunakan teman pengembang telah diketahui memiliki spesifikasi berikut.
+
+### Modul utama
+
+**ESP32-S3-WROOM-1-N16R8**
+
+Spesifikasi:
+
+- Chip: ESP32-S3
+- Flash: 16 MB
+- PSRAM: 8 MB
+- CPU: Dual-core Xtensa LX7
+- Frekuensi CPU: hingga 240 MHz
+- Wi-Fi: 2.4 GHz 802.11 b/g/n
+- Bluetooth: Bluetooth Low Energy 5.0
+- USB-to-Serial: CH343P
+- RGB LED: WS2812
+- GPIO: pin sudah disolder pada development board
+- Konektor: dua USB Type-C
+- Tombol: RST dan BOOT
+
+Spesifikasi modul ESP32-S3-WROOM-1-N16R8 sesuai dengan varian modul yang memiliki 16 MB flash dan 8 MB PSRAM. Referensi resmi: https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf
+
+### Memori
+
+ESP32-S3 memiliki:
+
+- 16 MB flash untuk firmware, aplikasi, dan penyimpanan yang sesuai.
+- 8 MB PSRAM untuk membantu kebutuhan buffer dan pemrosesan media.
+
+PSRAM merupakan sumber daya penting untuk aplikasi multimedia HOLOLEARN.
+
+Namun, kapasitas memori tersebut tidak berarti seluruh ruang dapat digunakan untuk satu video. Firmware, buffer jaringan, decoder, framebuffer TFT, dan komponen lain juga membutuhkan memori.
+
+### Antena
+
+Terdapat kemungkinan board menggunakan:
+
+- Antena PCB bawaan.
+- Varian dengan konektor antena eksternal.
+
+Jika board yang digunakan adalah varian external antenna, firmware dan konfigurasi perangkat harus sesuai dengan board tersebut.
+
+### USB dan driver
+
+Board menggunakan chip USB-to-Serial CH343P.
+
+Untuk proses pemrograman dan komunikasi serial, komputer mungkin memerlukan driver CH343 yang sesuai dengan sistem operasi.
+
+Pada Debian, pastikan perangkat USB serial terdeteksi sebelum melakukan flashing firmware atau debugging.
+
+Board memiliki dua port USB Type-C dengan fungsi yang dapat berbeda:
+
+- Port USB-to-Serial untuk komunikasi serial dan pemrograman.
+- Port USB-OTG untuk fungsi USB yang didukung oleh board.
+
+Agent tidak perlu membuat fitur USB pada website. Informasi ini hanya menjadi konteks perangkat keras.
+
+### GPIO dan LED RGB
+
+Pin GPIO pada board telah disolder.
+
+RGB LED terintegrasi menggunakan LED WS2812 dengan pin data GPIO 48.
+
+Pengujian RGB LED menggunakan library Adafruit NeoPixel.
+
+LED RGB dapat digunakan oleh firmware sebagai indikator status perangkat, misalnya:
+
+- Perangkat aktif.
+- Sedang menerima materi.
+- Sedang memutar video.
+- Terjadi kesalahan.
+
+Website tidak mengontrol LED RGB secara langsung. Website hanya dapat mengirim perintah atau status jika firmware menyediakan implementasinya.
+
+### Catatan suplai 5V
+
+Pada board teman pengembang, output 5V tidak aktif secara default.
+
+Jika membutuhkan output 5V, terdapat solder pad pada modul atau area USB-C IN-OUT yang perlu dikonfigurasi sesuai petunjuk board.
+
+Informasi ini penting untuk perakitan perangkat keras, tetapi bukan bagian dari konfigurasi frontend.
+
+Jangan menganggap pin 5V board sudah tersedia sebagai output aktif tanpa memastikan konfigurasi solder pad.
+
+---
+
+## 4. Kemampuan Multimedia ESP32-S3
+
+ESP32-S3 dipilih sebagai target utama karena memiliki kemampuan pemrosesan multimedia yang lebih baik dibanding ESP32-WROOM klasik.
+
+Espressif menyediakan ESP-Player, komponen pemutar multimedia yang mendukung proses input, demuxing, decoding, dan rendering.
+
+Referensi:
+https://docs.espressif.com/projects/esp-techpedia/en/latest/esp-friends/solution-introduction/multimedia/component-description/esp-player.html
+
+Dokumentasi performa ESP-Player mencantumkan hasil pengujian berikut untuk ESP32-S3:
+
+- H.264: 320 × 240 hingga sekitar 18 FPS.
+- MJPEG: 320 × 240 hingga sekitar 28 FPS.
+
+Angka tersebut merupakan hasil benchmark pada konfigurasi pengujian tertentu, bukan jaminan performa pada semua firmware dan TFT.
+
+ESP32-S3 tidak memiliki hardware H.264 decoder khusus seperti yang tersedia pada platform multimedia yang lebih kuat. Pemutaran H.264 dilakukan melalui software decoding.
+
+Karena itu, HOLOLEARN harus mengutamakan video beresolusi rendah dan berdurasi pendek pada tahap awal.
+
+### Target awal video
+
+- Container: MP4
+- Codec video: H.264
+- Resolusi awal: 320 × 240
+- Frame rate awal: sekitar 15 FPS
+- Durasi awal: video edukasi pendek
+- Bitrate: perlu ditentukan melalui pengujian
+- Audio codec: perlu ditentukan berdasarkan dukungan firmware
+
+Spesifikasi tersebut merupakan target awal prototipe dan dapat disesuaikan setelah pengujian pada board sebenarnya.
+
+---
+
+## 5. Format Media
+
+Website harus menerima:
+
+### Gambar
+
+Gambar digunakan untuk menampilkan ilustrasi, diagram, objek pembelajaran, dan visual pendukung.
+
+Format yang dapat dipertimbangkan:
+
+- JPG / JPEG
+- PNG
+- WebP, jika firmware mendukungnya
+
+Format yang benar-benar dapat ditampilkan harus disesuaikan dengan library TFT dan firmware.
+
+### Video
+
+**MP4 adalah format video utama yang diterima website HOLOLEARN.**
+
+Website harus mengutamakan pemutaran MP4 secara langsung pada ESP32-S3 apabila video kompatibel dengan firmware perangkat.
+
+Format MP4 tidak menjamin codec di dalamnya kompatibel. MP4 dapat berisi codec yang berbeda, sehingga website perlu melakukan pemeriksaan atau validasi kompatibilitas.
+
+### Prinsip pemrosesan video
+
+1. Dosen mengunggah MP4.
+2. Website memvalidasi file.
+3. Video disimpan di cloud storage.
+4. Sistem memeriksa apakah video sesuai dengan kemampuan perangkat.
+5. Jika kompatibel, materi menjadi siap ditampilkan.
+6. Jika tidak kompatibel, sistem menyediakan proses konversi otomatis.
+7. Hasil konversi disimpan dan digunakan oleh perangkat.
+
+Pengguna tidak boleh diminta mengonversi video secara manual menggunakan FFmpeg melalui terminal Debian.
+
+### Fallback MJPEG
+
+MJPEG dapat disediakan sebagai format alternatif jika dibutuhkan oleh firmware.
+
+Namun, istilah MJPEG harus ditentukan secara teknis oleh pengembang firmware. Sistem harus mengetahui apakah firmware mengharapkan:
+
+- AVI dengan video MJPEG.
+- Stream frame JPEG.
+- Format container atau struktur file tertentu.
+
+Jangan menganggap setiap file berekstensi .mjpeg otomatis kompatibel dengan perangkat.
+
+---
+
+## 6. Teknologi Website
+
+### Frontend
+
+Teknologi yang direncanakan:
+
+- Vite
+- React
+- TypeScript
+- Tailwind CSS
+- Motion for React
+- Lucide React
+
+Frontend merupakan Single Page Application (SPA).
+
+Gunakan struktur kode modular, komponen reusable, dan pemisahan yang jelas antara UI, state, layanan Firebase, serta logika upload media.
+
+Agent bebas menentukan struktur komponen dan pendekatan UI terbaik.
+
+### Backend dan cloud
+
+- Firebase Realtime Database
+- Firebase Cloud Storage
+- Firebase Authentication jika dibutuhkan
+- Firebase Cloud Functions jika diperlukan untuk proses backend
+- FFmpeg.wasm atau layanan transcoding lain untuk fallback konversi video
+
+### Hosting
+
+- Vercel untuk frontend
+- Firebase untuk database dan penyimpanan media
+
+Website harus dapat diakses melalui URL publik tanpa menjalankan server lokal pada komputer dosen.
+
+---
+
+## 7. Peran Firebase Realtime Database
+
+Firebase Realtime Database digunakan untuk menyimpan dan menyinkronkan data yang dibutuhkan oleh website dan perangkat.
+
+Data yang dapat disimpan:
+
+- Metadata materi.
+- ID materi.
+- Judul materi.
+- Penjelasan materi.
+- URL file media.
+- URL audio.
+- Status upload.
+- Status konversi.
+- Status perangkat.
+- Perintah kontrol perangkat.
+- ID perintah.
+- Waktu terakhir perangkat aktif.
+- Materi yang sedang ditampilkan.
+
+Realtime Database bukan tempat untuk menyimpan file video.
+
+Database juga bukan video transcoder.
+
+File media harus disimpan di Firebase Cloud Storage atau storage lain yang sesuai.
+
+---
+
+## 8. Peran Firebase Cloud Storage
+
+Cloud Storage digunakan untuk menyimpan file media.
+
+Jenis file:
+
+- Gambar pembelajaran.
+- Video MP4.
+- Video hasil konversi.
+- Audio narasi.
+
+Website mengunggah file ke storage dan menyimpan referensi URL atau path file pada Realtime Database.
+
+Sistem harus memiliki mekanisme pengelolaan file agar:
+
+- File tidak diunggah berulang tanpa alasan.
+- File lama dapat dihapus ketika materi dihapus.
+- File yang gagal diunggah tidak dianggap siap.
+- Akses media sesuai dengan aturan keamanan proyek.
+
+Firebase Storage dan fitur backend Firebase dapat memerlukan konfigurasi billing tertentu. Agent harus memperhatikan batas penggunaan dan biaya, serta tidak menganggap semua proses cloud selalu gratis.
+
+---
+
+## 9. Cara Kerja Upload Materi
+
+Setiap materi pembelajaran memiliki:
+
+- ID materi.
+- Judul.
+- Penjelasan.
+- Jenis media.
+- File media.
+- URL media.
+- Status pemrosesan.
+- Waktu dibuat.
+- Waktu diperbarui.
+
+Alur upload:
+
+1. Pengguna membuat materi baru.
+2. Pengguna memasukkan judul.
+3. Pengguna menulis penjelasan.
+4. Pengguna memilih gambar atau video.
+5. Website memvalidasi file.
+6. Website mengunggah file ke Cloud Storage.
+7. Website menyimpan metadata materi ke Realtime Database.
+8. Website menampilkan status materi.
+9. Setelah seluruh proses selesai, materi dapat dikirim ke perangkat.
+
+Website harus menampilkan progress upload dan status pemrosesan secara jelas.
+
+---
+
+## 10. Sistem Pemutaran Video
+
+Target utama adalah pemutaran MP4 langsung pada ESP32-S3.
+
+Alur:
+
+1. Dosen mengunggah MP4.
+2. Website memeriksa kompatibilitas.
+3. Video disimpan di cloud storage.
+4. Website menampilkan status siap jika video sesuai.
+5. Dosen menekan tombol tampilkan.
+6. Website mengirim perintah melalui Realtime Database.
+7. ESP32-S3 menerima perintah.
+8. ESP32-S3 mengambil media dari URL cloud.
+9. Firmware melakukan decoding dan rendering.
+10. Video ditampilkan pada TFT hologram.
+
+Pemutaran langsung tetap bergantung pada firmware ESP32-S3, decoder yang digunakan, konfigurasi memori, koneksi Wi-Fi, dan kemampuan TFT.
+
+Website tidak boleh mengklaim video sedang diputar hanya karena perintah telah dikirim.
+
+Status Playing harus berasal dari konfirmasi perangkat jika firmware mendukungnya.
+
+---
+
+## 11. Sistem Konversi Otomatis
+
+Jika video tidak kompatibel dengan perangkat, sistem harus menyediakan fallback konversi.
+
+Pilihan awal:
+
+### Browser conversion
+
+Menggunakan FFmpeg.wasm.
+
+Keuntungan:
+
+- Tidak perlu server transcoding khusus.
+- Pengguna tidak perlu menjalankan program di Debian.
+- Proses dapat dilakukan otomatis di browser.
+- Dapat mengurangi kebutuhan biaya backend transcoding.
+
+Keterbatasan:
+
+- Membutuhkan CPU dan RAM pengguna.
+- Proses dapat memakan waktu.
+- Performa berbeda pada laptop dan smartphone.
+- Output harus diuji agar benar-benar kompatibel dengan firmware ESP32-S3.
+
+### Cloud conversion
+
+Jika dibutuhkan, konversi dapat dilakukan melalui backend atau layanan cloud.
+
+Namun, cloud transcoding dapat menimbulkan biaya dan memerlukan konfigurasi billing.
+
+Agent harus membuat sistem konversi modular sehingga metode konversi dapat diganti tanpa membangun ulang seluruh frontend.
+
+---
+
+## 12. Sistem Perintah Perangkat
+
+Website dan ESP32-S3 perlu memiliki mekanisme komunikasi yang jelas.
+
+Firebase Realtime Database dapat digunakan untuk menyimpan perintah.
+
+Contoh struktur data awal:
+
+```json
+{
+  "device": {
+    "status": "online",
+    "currentMaterialId": "material_001",
+    "lastSeen": 0
+  },
+  "command": {
+    "type": "show",
+    "materialId": "material_001",
+    "commandId": "command_001",
+    "timestamp": 0
+  }
+}
+```
+
+Struktur tersebut merupakan contoh konsep dan dapat disesuaikan oleh pengembang firmware.
+
+Perintah yang diperlukan:
+
+- Show material.
+- Stop playback.
+- Clear display.
+- Replay material.
+
+Setiap perintah sebaiknya memiliki command ID agar perangkat dapat membedakan perintah baru dari perintah lama.
+
+Sistem harus memiliki mekanisme acknowledgment atau respons perangkat jika memungkinkan.
+
+---
+
+## 13. Status Perangkat
+
+Website harus menampilkan status ESP32-S3 berdasarkan data aktual.
+
+Status yang dapat digunakan:
+
+- Online.
+- Offline.
+- Connecting.
+- Idle.
+- Playing.
+- Loading.
+- Error.
+
+ESP32-S3 perlu mengirim heartbeat secara berkala.
+
+Website harus dapat mengetahui kapan perangkat terakhir aktif.
+
+Status perangkat tidak boleh hanya berdasarkan asumsi bahwa perangkat pernah terhubung.
+
+---
+
+## 14. TFT Hologram dan TFT Penjelasan
+
+HOLOLEARN menggunakan dua layar TFT dengan fungsi berbeda.
+
+### TFT pertama
+
+Digunakan untuk menampilkan media visual hologram.
+
+Media dapat berupa:
+
+- Gambar.
+- Video.
+
+### TFT kedua
+
+Digunakan untuk menampilkan penjelasan materi.
+
+Teks yang ditampilkan berasal dari penjelasan yang dimasukkan dosen melalui website.
+
+Website harus mengirimkan teks materi bersama metadata materi agar perangkat dapat menampilkan visual dan penjelasan yang sesuai.
+
+Ukuran layar, resolusi, jenis controller TFT, pin GPIO, dan library display belum ditentukan dalam informasi proyek ini.
+
+Agent frontend tidak boleh mengarang konfigurasi pin TFT.
+
+---
+
+## 15. Sistem Speaker dan Audio
+
+HOLOLEARN direncanakan memiliki speaker untuk membacakan penjelasan materi.
+
+Teks penjelasan menjadi sumber narasi audio.
+
+Alur yang direncanakan:
+
+1. Dosen menulis penjelasan materi.
+2. Teks disimpan di database.
+3. Sistem TTS menghasilkan audio.
+4. Audio disimpan di cloud storage.
+5. ESP32-S3 mengambil audio.
+6. Firmware memutar audio melalui perangkat amplifier dan speaker.
+
+Jika menggunakan modul MAX98357A, modul tersebut berfungsi sebagai amplifier audio digital I2S, bukan sebagai mesin TTS.
+
+Layanan TTS harus dipilih berdasarkan kualitas bahasa Indonesia, format audio, kompatibilitas ESP32-S3, dan biaya penggunaan.
+
+Jika audio belum tersedia, sistem tetap harus mendukung pengiriman materi visual dan teks.
+
+---
+
+## 16. Fitur Fungsional Website
+
+Website harus menyediakan kemampuan berikut.
+
+### Pengelolaan materi
+
+- Membuat materi.
+- Mengunggah gambar.
+- Mengunggah MP4.
+- Menulis judul.
+- Menulis penjelasan.
+- Mengedit materi.
+- Menghapus materi.
+- Melihat daftar materi.
+- Memilih materi untuk ditampilkan.
+
+### Upload dan pemrosesan media
+
+- Validasi file.
+- Upload progress.
+- Status upload.
+- Status kompatibilitas video.
+- Status konversi.
+- Status siap ditampilkan.
+- Penanganan kegagalan.
+
+### Kontrol perangkat
+
+- Melihat status perangkat.
+- Menampilkan materi.
+- Menghentikan pemutaran.
+- Menghapus tampilan.
+- Mengulang materi.
+- Melihat respons perangkat.
+
+### Audio
+
+- Menyimpan teks narasi.
+- Menyediakan audio jika TTS telah terintegrasi.
+- Menampilkan status audio.
+
+---
+
+## 17. Keamanan
+
+Sistem harus menerapkan keamanan dasar.
+
+- Jangan menyimpan Firebase service account private key di frontend.
+- Jangan menggunakan database dengan akses publik tanpa batas.
+- Gunakan Firebase Security Rules.
+- Gunakan autentikasi jika diperlukan.
+- Batasi akses untuk mengirim perintah ke perangkat.
+- Validasi file sebelum upload.
+- Jangan mempercayai ekstensi file saja.
+- Jangan menyimpan secret API key backend di kode frontend.
+- Gunakan environment variables untuk konfigurasi.
+
+Firebase client configuration bukan pengganti Security Rules.
+
+---
+
+## 18. Deployment dan Penggunaan
+
+Frontend akan di-deploy ke Vercel.
+
+Setelah deployment:
+
+- Website dapat dibuka melalui browser.
+- Dosen dapat menggunakan laptop atau smartphone.
+- Website tidak membutuhkan server lokal.
+- Website tidak membutuhkan program konversi manual pada komputer dosen.
+- Perangkat ESP32-S3 harus tetap menyala dan terhubung ke Wi-Fi.
+- Firmware ESP32-S3 harus sudah diprogram dan terhubung dengan sistem cloud.
+
+Website tidak dapat menggantikan firmware perangkat.
+
+---
+
+## 19. Prinsip Pengembangan Frontend
+
+Agent memiliki kebebasan penuh untuk merancang frontend HOLOLEARN.
+
+Jangan menentukan layout atau gaya visual secara kaku melalui dokumen ini.
+
+Hasil akhir harus:
+
+- Memiliki kualitas visual premium.
+- Terlihat profesional dan matang.
+- Tidak menyerupai template dashboard AI generik.
+- Tidak dipenuhi elemen dekoratif tanpa fungsi.
+- Tidak menggunakan terlalu banyak glow, gradient, atau efek visual yang tidak diperlukan.
+- Memiliki animasi yang halus dan bermakna.
+- Memiliki hierarki informasi yang jelas.
+- Mudah digunakan oleh dosen atau guru.
+- Responsif pada laptop dan smartphone.
+- Tetap ringan dan cepat.
+
+Setiap elemen UI harus memiliki tujuan.
+
+Jangan menambahkan teks, badge, statistik, atau komponen hanya untuk memenuhi ruang kosong.
+
+Agent harus memprioritaskan pengalaman pengguna yang nyata, bukan sekadar tampilan screenshot yang menarik.
+
+---
+
+## 20. Tahapan Implementasi
+
+Pengembangan dapat dilakukan secara bertahap.
+
+### Tahap 1: Frontend
+
+- Setup Vite.
+- Setup React dan TypeScript.
+- Setup Tailwind CSS.
+- Setup Motion.
+- Setup Lucide React.
+- Implementasi frontend dan komponen.
+
+### Tahap 2: Firebase
+
+- Konfigurasi Firebase.
+- Integrasi Realtime Database.
+- Integrasi Cloud Storage.
+- Implementasi metadata materi.
+
+### Tahap 3: Upload
+
+- Upload gambar.
+- Upload MP4.
+- Validasi file.
+- Upload progress.
+- Status materi.
+
+### Tahap 4: Kontrol perangkat
+
+- Sistem command.
+- Status online/offline.
+- Perintah tampilkan.
+- Perintah stop.
+- Perintah clear.
+- Respons perangkat.
+
+### Tahap 5: Video
+
+- Uji MP4 H.264 pada ESP32-S3.
+- Tentukan resolusi dan frame rate.
+- Implementasikan pemutaran langsung.
+- Implementasikan fallback konversi jika diperlukan.
+
+### Tahap 6: Audio
+
+- Integrasi TTS.
+- Penyimpanan audio.
+- Pengiriman audio.
+- Pengujian speaker.
+
+### Tahap 7: Deployment dan pengujian
+
+- Pengujian frontend.
+- Pengujian Firebase.
+- Pengujian upload.
+- Pengujian perangkat.
+- Pengujian video dan audio.
+- Deployment ke Vercel.
+
+---
+
+## 21. Target Akhir Proyek
+
+HOLOLEARN harus menjadi aplikasi website yang benar-benar berfungsi untuk mengoperasikan perangkat edukasi hologram.
+
+Dosen dapat:
+
+1. Membuka website.
+2. Membuat materi.
+3. Mengunggah gambar atau video MP4.
+4. Menulis penjelasan.
+5. Menunggu materi siap.
+6. Menekan tombol tampilkan.
+7. Melihat materi muncul pada perangkat HOLOLEARN.
+
+Output yang diharapkan:
+
+- Visual hologram pada TFT pertama.
+- Penjelasan materi pada TFT kedua.
+- Audio narasi melalui speaker jika fitur audio telah terintegrasi.
+
+Website harus dapat digunakan untuk demonstrasi pendidikan tanpa memerlukan proses teknis manual dari dosen.
+
+Prioritas utama adalah membangun aplikasi yang berfungsi, memiliki arsitektur yang jelas, mudah digunakan, aman, dan memiliki kualitas frontend yang sangat tinggi.
+
+Jangan membuat website hanya sebagai mockup atau tampilan statis. Implementasikan fungsi nyata sesuai tahap pengembangan dan spesifikasi perangkat yang tersedia.
