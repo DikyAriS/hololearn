@@ -241,7 +241,7 @@ export const HoloProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
 
     setDeviceTelemetry((prev) => ({ ...prev, status: 'offline' }));
-    addLog(`Sinkronisasi Firebase RTDB aktif (${firebaseConfig.deviceId}).`, 'success');
+    addLog('Sistem siap terhubung otomatis dengan perangkat hologram.', 'success');
 
     // Sync local catalog and merge any cloud-saved materials (laptop <-> HP sync)
     firebaseService.syncAllMaterials(firebaseConfig, materialsRef.current).catch(() => {});
@@ -331,16 +331,10 @@ export const HoloProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           clearTimeout(pendingPingRef.current.timer);
         }
         if (pendingPingRef.current.manual) {
-          showToast(`✓ ESP32-S3 aktif & merespons (${measuredRtt} ms)`);
-          addLog(
-            `ESP32-S3 merespons ping dalam ${measuredRtt} ms (IP: ${dev.ipAddress || '-'}).`,
-            'success'
-          );
+          showToast('✓ Perangkat hologram aktif & siap digunakan');
+          addLog('Perangkat hologram merespons dan siap menayangkan materi.', 'success');
         } else {
-          addLog(
-            `ESP32-S3 terhubung real-time (${measuredRtt} ms • IP: ${dev.ipAddress || '-'}).`,
-            'success'
-          );
+          addLog('Perangkat hologram terhubung.', 'success');
         }
         pendingPingRef.current = null;
       }
@@ -724,19 +718,7 @@ export const HoloProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     await firebaseService.syncMaterial(firebaseConfig, created);
     syncGeneratedAudioInBackground(created);
 
-    if (
-      file &&
-      file.type.startsWith('video/') &&
-      !finalEspMediaUrl &&
-      firebaseConfig.isConfigured
-    ) {
-      addLog(
-        `Video "${created.title}" disimpan lokal. Isi Cloudinary gratis di Pengaturan Cloud agar video baru bisa diunduh ESP32.`,
-        'warn'
-      );
-    } else {
-      addLog(`Materi baru "${created.title}" berhasil disimpan & disinkronkan.`, 'success');
-    }
+    addLog(`Materi baru "${created.title}" berhasil disimpan.`, 'success');
     showToast(`Materi "${created.title}" berhasil disimpan`);
   };
 
@@ -855,17 +837,11 @@ export const HoloProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   const pingDevice = async () => {
-    if (!firebaseConfig.isConfigured) {
-      showToast('Mode Simulasi Lokal aktif — buka Pengaturan Cloud untuk hubungkan ESP32', 'ℹ️');
-      addLog('Mode Simulasi Lokal aktif. Hubungkan Firebase RTDB untuk uji ESP32 fisik.', 'info');
-      return;
-    }
-
     if (pendingPingRef.current?.timer) {
       clearTimeout(pendingPingRef.current.timer);
     }
 
-    showToast(`📡 Mengirim sinyal uji (Ping) ke ${firebaseConfig.deviceId}...`, '📡');
+    showToast('📡 Memeriksa kesiapan perangkat hologram...', '📡');
     const sentAt = Date.now();
     const cmd = await firebaseService.sendCommand(firebaseConfig, 'ping', selectedMaterial);
 
@@ -873,8 +849,8 @@ export const HoloProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       if (pendingPingRef.current?.cmdId === cmd.commandId) {
         pendingPingRef.current = null;
         setDeviceTelemetry((prev) => ({ ...prev, status: 'offline' }));
-        showToast('⚠️ ESP32 belum merespons — pastikan board menyala & terhubung Wi-Fi', '⚠️');
-        addLog('Ping ke ESP32-S3 timeout (4.5s). Periksa Wi-Fi & daya board.', 'warn');
+        showToast('⚠️ Perangkat belum merespons — pastikan perangkat menyala & terhubung Wi-Fi', '⚠️');
+        addLog('Perangkat hologram belum merespons. Periksa daya & Wi-Fi.', 'warn');
       }
     }, 4500);
 

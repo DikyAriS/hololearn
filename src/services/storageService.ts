@@ -229,7 +229,7 @@ export const storageService = {
 
   getFirebaseConfig(): FirebaseConfig {
     const env = (import.meta as any).env || {};
-    const defaultCfg: FirebaseConfig = {
+    return {
       apiKey: env.VITE_FIREBASE_API_KEY || '',
       authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || '',
       databaseURL: env.VITE_FIREBASE_DATABASE_URL || PERMANENT_FIREBASE_RTDB_URL,
@@ -243,57 +243,6 @@ export const storageService = {
       cloudinaryUploadPreset: env.VITE_CLOUDINARY_UPLOAD_PRESET || '',
       isConfigured: true,
     };
-
-    let merged: FirebaseConfig = { ...defaultCfg };
-
-    try {
-      const raw = localStorage.getItem(KEYS.FIREBASE);
-      if (raw) {
-        merged = { ...defaultCfg, ...JSON.parse(raw) };
-      }
-    } catch {
-      merged = { ...defaultCfg };
-    }
-
-    if (!merged.databaseURL || !merged.databaseURL.trim().startsWith('http')) {
-      merged.databaseURL = PERMANENT_FIREBASE_RTDB_URL;
-    }
-    if (!merged.deviceId || !merged.deviceId.trim()) {
-      merged.deviceId = PERMANENT_DEVICE_ID;
-    }
-
-    // Allow 1-click pairing via URL query params (?rtdb=...&device=...&cloud=...&preset=...)
-    if (typeof window !== 'undefined' && window.location.search) {
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const rtdbParam = params.get('rtdb');
-        const deviceParam = params.get('device');
-        const cloudParam = params.get('cloud');
-        const presetParam = params.get('preset');
-
-        if (rtdbParam && rtdbParam.trim().startsWith('http')) {
-          merged.databaseURL = rtdbParam.trim();
-          if (deviceParam && deviceParam.trim()) {
-            merged.deviceId = deviceParam.trim();
-          }
-          if (cloudParam && cloudParam.trim()) {
-            merged.cloudinaryCloudName = cloudParam.trim();
-          }
-          if (presetParam && presetParam.trim()) {
-            merged.cloudinaryUploadPreset = presetParam.trim();
-          }
-          merged.isConfigured = true;
-          localStorage.setItem(KEYS.FIREBASE, JSON.stringify(merged));
-        }
-      } catch {
-        // Ignore malformed URL params
-      }
-    }
-
-    merged.isConfigured = Boolean(
-      merged.databaseURL && merged.databaseURL.trim().startsWith('http')
-    );
-    return merged;
   },
 
   saveFirebaseConfig(cfg: FirebaseConfig) {

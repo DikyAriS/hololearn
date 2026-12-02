@@ -13,7 +13,6 @@ import {
   VolumeX,
   Volume1,
   Tv,
-  Wifi,
 } from 'lucide-react';
 
 export const PlayerDock: React.FC = () => {
@@ -25,8 +24,6 @@ export const PlayerDock: React.FC = () => {
     volume,
     isMuted,
     isRepeat,
-    firebaseConfig,
-    deviceTelemetry,
     togglePlayPause,
     seek,
     setVolume,
@@ -36,7 +33,6 @@ export const PlayerDock: React.FC = () => {
     nextMaterial,
     prevMaterial,
     toggleFavorite,
-    openFirebaseModal,
     setMobileTab,
   } = useHolo();
 
@@ -379,41 +375,6 @@ export const PlayerDock: React.FC = () => {
             title={`Volume: ${isMuted ? 0 : Math.round(volume * 100)}%`}
           />
         </div>
-
-        <button
-          type="button"
-          className="device-connect-pill hidden lg:flex"
-          onClick={openFirebaseModal}
-          title={
-            firebaseConfig.isConfigured
-              ? `${firebaseConfig.deviceId} • ${
-                  deviceTelemetry.status === 'offline' ? 'Offline' : 'Online'
-                }${
-                  deviceTelemetry.freePsramBytes > 0
-                    ? ` • Free PSRAM ${(deviceTelemetry.freePsramBytes / 1024 / 1024).toFixed(1)} MB`
-                    : ''
-                }`
-              : 'Pengaturan Koneksi Perangkat & Firebase'
-          }
-        >
-          <span
-            className={`w-2 h-2 rounded-full ${
-              !firebaseConfig.isConfigured
-                ? 'bg-teal-400'
-                : deviceTelemetry.status === 'offline'
-                ? 'bg-amber-400'
-                : 'bg-emerald-400 animate-pulse'
-            }`}
-          />
-          <Wifi className="w-3.5 h-3.5 text-teal-300" />
-          <span>
-            {firebaseConfig.isConfigured
-              ? `${firebaseConfig.deviceId} • ${
-                  deviceTelemetry.status === 'offline' ? 'Offline' : 'Online'
-                }`
-              : 'Simulasi Lokal'}
-          </span>
-        </button>
       </div>
     </footer>
   );

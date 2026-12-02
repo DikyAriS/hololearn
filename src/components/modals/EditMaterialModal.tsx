@@ -4,7 +4,6 @@ import { useHolo } from '../../context/HoloContext';
 import {
   X,
   Volume2,
-  VolumeX,
   ListChecks,
   Tv,
   Upload,
@@ -74,7 +73,6 @@ export const EditMaterialModal: React.FC = () => {
   const wordCount = explanation.trim().split(/\s+/).filter(Boolean).length;
   const estimatedSeconds = Math.max(12, Math.round(wordCount * 0.45));
   const nonEmptyPoints = tftPoints.map((p) => p.trim()).filter(Boolean);
-  const totalTftChars = nonEmptyPoints.reduce((acc, p) => acc + p.length, 0);
 
   const isVideo = selectedFile
     ? selectedFile.type.startsWith('video/') ||
@@ -230,7 +228,7 @@ export const EditMaterialModal: React.FC = () => {
 
             <h3 className="modal-title">Edit Materi Pembelajaran</h3>
             <p className="modal-desc">
-              Perbarui visual hologram, poin ringkasan layar TFT-2, atau naskah suara narasi.
+              Perbarui visual hologram, ringkasan poin materi, atau narasi suara.
             </p>
 
             <form onSubmit={handleSubmit}>
@@ -277,10 +275,10 @@ export const EditMaterialModal: React.FC = () => {
                   <div className="modal-section-title">
                     <span className="modal-box-badge">1</span>
                     <Tv className="w-3.5 h-3.5 text-teal-800" />
-                    <span>Visual Hologram (Layar TFT-1)</span>
+                    <span>Visual Hologram</span>
                   </div>
                   <span className="modal-section-hint">
-                    {materialToEdit.resolution || '320×240'}
+                    {isVideo ? 'Video MP4' : 'Gambar'}
                   </span>
                 </div>
 
@@ -310,9 +308,7 @@ export const EditMaterialModal: React.FC = () => {
                           : `Media saat ini (${isVideo ? 'Video MP4' : 'Gambar'})`}
                       </div>
                       <div className="dropzone-filemeta">
-                        {analysis
-                          ? `${analysis.width}×${analysis.height} px • ${analysis.codec}`
-                          : `${materialToEdit.resolution || '320×240'} • ${materialToEdit.codec}`}
+                        {isVideo ? 'Video MP4' : 'Gambar'}
                       </div>
                       <span className="dropzone-change-link flex items-center gap-1">
                         <Upload className="w-3 h-3" />
@@ -353,36 +349,15 @@ export const EditMaterialModal: React.FC = () => {
                     </div>
                   )}
 
-                {isVideo && (
-                  <div className="mt-2.5 flex items-center justify-between gap-2 pt-2 border-t border-slate-900/10">
-                    <span className="text-[11px] font-semibold text-slate-700 flex items-center gap-1.5">
-                      {isVideoAudioEnabled ? (
-                        <Volume2 className="w-3.5 h-3.5 text-amber-700" />
-                      ) : (
-                        <VolumeX className="w-3.5 h-3.5 text-teal-800" />
-                      )}
-                      <span>
-                        Suara Asli Video: {isVideoAudioEnabled ? 'Aktif' : 'Dibisukan'}
-                      </span>
-                    </span>
-                    <button
-                      type="button"
-                      className="btn-inline-link"
-                      onClick={() => setIsVideoAudioEnabled((prev) => !prev)}
-                    >
-                      {isVideoAudioEnabled ? 'Bisukan' : 'Aktifkan'}
-                    </button>
-                  </div>
-                )}
               </div>
 
-              {/* KOTAK 2: TEKS RINGKASAN POIN TFT-2 */}
+              {/* KOTAK 2: TEKS RINGKASAN POIN */}
               <div className="modal-section-card">
                 <div className="modal-section-header">
                   <div className="modal-section-title">
                     <span className="modal-box-badge">2</span>
                     <ListChecks className="w-3.5 h-3.5 text-teal-800" />
-                    <span>Teks Ringkasan Poin (Layar TFT-2)</span>
+                    <span>Ringkasan Poin Materi</span>
                   </div>
 
                   <button
@@ -396,7 +371,7 @@ export const EditMaterialModal: React.FC = () => {
                 </div>
 
                 <p className="modal-section-subdesc">
-                  Poin-poin ringkas yang ditampilkan langsung pada layar kedua perangkat (TFT-2).
+                  Poin-poin ringkas yang ditampilkan bersama visual hologram.
                 </p>
 
                 <div className="tft-editor-points-stack">
@@ -442,24 +417,16 @@ export const EditMaterialModal: React.FC = () => {
                       Maksimal 5 poin inti
                     </span>
                   )}
-
-                  <span
-                    className={`text-[11px] font-bold tabular-nums ${
-                      totalTftChars <= 280 ? 'text-teal-900' : 'text-amber-800'
-                    }`}
-                  >
-                    {totalTftChars} / 280 karakter TFT
-                  </span>
                 </div>
               </div>
 
-              {/* KOTAK 3: TEKS NARASI SUARA SPEAKER */}
+              {/* KOTAK 3: NARASI SUARA */}
               <div className="modal-section-card">
                 <div className="modal-section-header">
                   <div className="modal-section-title">
                     <span className="modal-box-badge">3</span>
                     <Volume2 className="w-3.5 h-3.5 text-teal-800" />
-                    <span>Teks Narasi Suara (Dibacakan Speaker)</span>
+                    <span>Narasi Suara</span>
                   </div>
                   <span className="modal-section-hint tabular-nums">
                     {wordCount} kata (~{estimatedSeconds} dtk)

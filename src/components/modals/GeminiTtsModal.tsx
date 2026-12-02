@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useHolo } from '../../context/HoloContext';
 import { audioService, GEMINI_VOICES, GeminiVoiceName } from '../../services/audioService';
-import { Volume2, X, Check, Key, Mic, Square } from 'lucide-react';
+import { Volume2, X, Check, Mic, Square } from 'lucide-react';
 
 const EASE_OUT: [number, number, number, number] = [0.23, 1, 0.32, 1];
 
@@ -11,7 +11,6 @@ export const GeminiTtsModal: React.FC = () => {
   const reduceMotion = useReducedMotion();
 
   const [currentVoice, setCurrentVoice] = useState<GeminiVoiceName>(() => audioService.getVoice());
-  const [apiKey, setApiKey] = useState<string>(() => audioService.getApiKey());
   const [testText, setTestText] = useState<string>(
     'Halo, ini adalah contoh suara narasi pembelajaran untuk membantu menjelaskan materi di perangkat Hololearn.'
   );
@@ -20,15 +19,6 @@ export const GeminiTtsModal: React.FC = () => {
     setCurrentVoice(voiceId);
     audioService.setVoice(voiceId);
     showToast(`Karakter suara diubah ke ${voiceId}`);
-  };
-
-  const handleSaveApiKey = () => {
-    if (!apiKey.trim()) {
-      showToast('Kunci API tidak boleh kosong', '⚠️');
-      return;
-    }
-    audioService.setApiKey(apiKey.trim());
-    showToast('Kunci API berhasil disimpan');
   };
 
   const handleToggleTestVoice = async () => {
@@ -143,31 +133,6 @@ export const GeminiTtsModal: React.FC = () => {
                         <span>Dengarkan Contoh Suara</span>
                       </>
                     )}
-                  </button>
-                </div>
-              </div>
-
-              <div className="clay-form-group">
-                <label className="clay-label">
-                  <span className="flex items-center gap-1.5">
-                    <Key className="w-3.5 h-3.5 text-slate-700" />
-                    <span>Kunci API Gemini TTS (Opsional)</span>
-                  </span>
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    type="password"
-                    className="clay-input flex-1 font-mono"
-                    placeholder="Masukkan API Key..."
-                    value={apiKey}
-                    onChange={(e) => setApiKey(e.target.value)}
-                  />
-                  <button
-                    type="button"
-                    className="btn-clay-secondary text-xs"
-                    onClick={handleSaveApiKey}
-                  >
-                    Simpan
                   </button>
                 </div>
               </div>

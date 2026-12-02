@@ -91,11 +91,6 @@ export const DualTftStage: React.FC = () => {
     return summarizeToTftPoints(selectedMaterial.explanation);
   }, [selectedMaterial]);
 
-  const tftTotalChars = useMemo(
-    () => tftPoints.reduce((acc, p) => acc + p.length, 0),
-    [tftPoints]
-  );
-
   // Active point index on TFT-2 synchronized with playback progress
   const activePointIndex = useMemo(() => {
     if (!isPlaying || tftPoints.length === 0 || !selectedMaterial) return -1;
@@ -299,18 +294,6 @@ export const DualTftStage: React.FC = () => {
     }
   };
 
-  const toggleVideoAudio = () => {
-    if (!selectedMaterial) return;
-    const next = !selectedMaterial.isVideoAudioEnabled;
-    updateMaterial(selectedMaterial.id, { isVideoAudioEnabled: next });
-    showToast(
-      next
-        ? 'Suara asli video diaktifkan'
-        : 'Suara asli video dibisukan (fokus suara narasi)',
-      next ? '🔊' : '🔇'
-    );
-  };
-
   const toggleFitMode = () => {
     const next = fitMode === 'contain' ? 'cover' : 'contain';
     setFitMode(next);
@@ -364,9 +347,9 @@ export const DualTftStage: React.FC = () => {
       };
 
   const mobileTabs: Array<{ id: 'all' | 'video' | 'tft' | 'narration'; label: string }> = [
-    { id: 'all', label: 'Semua (3)' },
+    { id: 'all', label: 'Semua' },
     { id: 'video', label: '1. Visual' },
-    { id: 'tft', label: '2. Teks TFT' },
+    { id: 'tft', label: '2. Ringkasan' },
     { id: 'narration', label: '3. Narasi' },
   ];
 
@@ -391,25 +374,6 @@ export const DualTftStage: React.FC = () => {
         <div className="stage-header-row">
           <div className="flex items-center gap-2.5 min-w-0">
             <h2 className="card-widget-title truncate">Pratinjau 3 Output Perangkat</h2>
-
-            <span
-              className={`stage-status-badge ${
-                isPlaying
-                  ? 'status-live'
-                  : isDisplayCleared
-                  ? 'status-cleared'
-                  : 'status-ready'
-              }`}
-            >
-              <span className="status-dot" />
-              <span>
-                {isPlaying
-                  ? 'Sedang Tayang'
-                  : isDisplayCleared
-                  ? 'Layar Bersih'
-                  : 'Siap Tayang'}
-              </span>
-            </span>
           </div>
 
           {/* Right Header Quick Actions */}
@@ -491,9 +455,7 @@ export const DualTftStage: React.FC = () => {
                 <div className="tft-screen-label">
                   <span className="box-num-badge">1</span>
                   <Tv className="w-3.5 h-3.5 text-teal-400 flex-shrink-0" />
-                  <span className="truncate">
-                    Visual Hologram<span className="hidden xl:inline"> (TFT-1)</span>
-                  </span>
+                  <span className="truncate">Visual Hologram</span>
                 </div>
 
                 {showActiveMaterial && (
@@ -655,11 +617,6 @@ export const DualTftStage: React.FC = () => {
                           </div>
 
                           <div className="flex items-center gap-2">
-                            <span className="holo-tft-badge">
-                              {hasActualVideo ? 'MP4' : 'Visual'} •{' '}
-                              {selectedMaterial.resolution || '320×240'}
-                            </span>
-
                             <button
                               type="button"
                               className="holo-bar-icon-btn"
@@ -749,9 +706,7 @@ export const DualTftStage: React.FC = () => {
                 <div className="tft-screen-label">
                   <span className="box-num-badge">2</span>
                   <ListChecks className="w-3.5 h-3.5 text-teal-300 flex-shrink-0" />
-                  <span className="truncate">
-                    Teks Layar TFT-2<span className="hidden xl:inline"> (Ringkasan)</span>
-                  </span>
+                  <span className="truncate">Ringkasan Materi</span>
                 </div>
 
                 <div className="tft-header-controls">
@@ -808,13 +763,10 @@ export const DualTftStage: React.FC = () => {
                       className="tft-summary-inner"
                     >
                       <div className="tft-summary-scroll">
-                        {/* Compact Hardware LCD Title Header */}
+                        {/* Compact Header */}
                         <div className="tft-lcd-top-band">
                           <span className="tft-category-eyebrow">
                             {selectedMaterial.category}
-                          </span>
-                          <span className="tft-lcd-point-count">
-                            {tftPoints.length} Poin Inti
                           </span>
                         </div>
 
@@ -849,23 +801,6 @@ export const DualTftStage: React.FC = () => {
                           })}
                         </ol>
                       </div>
-
-                      {/* Hardware TFT Capacity Footer */}
-                      <div className="tft-lcd-status-bar">
-                        <span className="flex items-center gap-1.5">
-                          <span
-                            className={`w-1.5 h-1.5 rounded-full ${
-                              tftTotalChars <= 300 ? 'bg-emerald-400' : 'bg-amber-400'
-                            }`}
-                          />
-                          <span>
-                            Format Ringkas TFT • {tftTotalChars} karakter
-                          </span>
-                        </span>
-                        <span className="text-teal-300/90 font-semibold">
-                          {tftTotalChars <= 300 ? 'Muat Optimal' : 'Padat'}
-                        </span>
-                      </div>
                     </motion.div>
                   ) : (
                     <motion.div
@@ -881,10 +816,10 @@ export const DualTftStage: React.FC = () => {
                         <ListChecks className="w-5 h-5 text-teal-400/80" />
                       </div>
                       <div className="tft-standby-title">
-                        {isDisplayCleared ? 'Layar TFT-2 Dibersihkan' : 'Layar TFT-2 Siaga'}
+                        {isDisplayCleared ? 'Ringkasan Dibersihkan' : 'Ringkasan Materi Siaga'}
                       </div>
                       <p className="tft-standby-desc">
-                        Menampilkan poin-poin inti ringkas yang pas dengan ukuran layar TFT perangkat.
+                        Menampilkan poin-poin inti ringkas dari materi pembelajaran.
                       </p>
                     </motion.div>
                   )}
@@ -921,9 +856,7 @@ export const DualTftStage: React.FC = () => {
                     }`}
                   />
                 )}
-                <span className="truncate">
-                  Teks Narasi Suara<span className="hidden xl:inline"> (Dibacakan Speaker)</span>
-                </span>
+                <span className="truncate">Narasi Suara</span>
 
                 {(isPlaying || isSpeaking) && !isMuted && (
                   <div className="mini-equalizer ml-1 flex-shrink-0" title="Sedang Dibacakan">
@@ -1049,31 +982,6 @@ export const DualTftStage: React.FC = () => {
               <span className="stage-meta-category">
                 {selectedMaterial ? selectedMaterial.category : 'Edukasi'}
               </span>
-              {selectedMaterial && (
-                <>
-                  <span>•</span>
-                  <span>{hasActualVideo ? 'Video MP4' : 'Gambar Visual'}</span>
-                  <span>•</span>
-                  <span>{tftPoints.length} Poin TFT</span>
-                  <span>•</span>
-                  <span className="tabular-nums">~{selectedMaterial.duration} dtk</span>
-                  {hasActualVideo && (
-                    <>
-                      <span className="hidden sm:inline">•</span>
-                      <button
-                        type="button"
-                        className="stage-video-audio-toggle"
-                        onClick={toggleVideoAudio}
-                        title="Atur apakah suara asli file video ikut diputar atau dibisukan"
-                      >
-                        {selectedMaterial.isVideoAudioEnabled
-                          ? '🔊 Audio Video: Aktif'
-                          : '🔇 Audio Video: Mute'}
-                      </button>
-                    </>
-                  )}
-                </>
-              )}
             </div>
           </div>
 
@@ -1157,7 +1065,7 @@ export const DualTftStage: React.FC = () => {
                     {selectedMaterial.title}
                   </span>
                   <span className="holo-tft-badge">
-                    {selectedMaterial.category} • {selectedMaterial.resolution || '320×240'}
+                    {selectedMaterial.category}
                   </span>
                 </div>
 

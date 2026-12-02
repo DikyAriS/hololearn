@@ -12,7 +12,6 @@ import { CreateMaterialModal } from './components/modals/CreateMaterialModal';
 import { EditMaterialModal } from './components/modals/EditMaterialModal';
 import { DeleteConfirmModal } from './components/modals/DeleteConfirmModal';
 import { GeminiTtsModal } from './components/modals/GeminiTtsModal';
-import { FirebaseConfigModal } from './components/modals/FirebaseConfigModal';
 
 // Popovers & Toast
 import { NotificationsPopover } from './components/popovers/NotificationsPopover';
@@ -32,7 +31,6 @@ export const App: React.FC = () => {
     closeEditModal,
     closeDeleteModal,
     closeGeminiModal,
-    closeFirebaseModal,
   } = useHolo();
 
   const reduceMotion = useReducedMotion();
@@ -51,7 +49,6 @@ export const App: React.FC = () => {
         closeEditModal();
         closeDeleteModal();
         closeGeminiModal();
-        closeFirebaseModal();
       }
     };
 
@@ -159,7 +156,6 @@ export const App: React.FC = () => {
       <EditMaterialModal />
       <DeleteConfirmModal />
       <GeminiTtsModal />
-      <FirebaseConfigModal />
 
       {/* POPOVERS */}
       <NotificationsPopover />
