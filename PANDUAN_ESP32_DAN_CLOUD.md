@@ -1,89 +1,57 @@
-# Panduan Menghubungkan Website HOLOLEARN ke ESP32-S3-WROOM-1-N16R8
+# Panduan HOLOLEARN — Web Vercel (`holooo.vercel.app`) & ESP32-S3 (`http://holo.local`)
 
-Website HOLOLEARN dapat diakses **24/7 kapanpun** melalui GitHub Pages:
-- **URL Website Live:** `https://dikyaris.github.io/hololearn/`
+Website HOLOLEARN dapat diakses langsung melalui:
+- **URL Web Utama (Vercel):** `https://holooo.vercel.app`
+- **Bridge Cloud (Tertanam Permanen):** `https://holo-d2288-default-rtdb.asia-southeast1.firebasedatabase.app`
+- **ID Perangkat Default:** `HOLO-DEVICE-01`
 
-Semua koneksi menggunakan jalur **100% gratis tanpa kartu kredit** (Firebase Realtime Database paket **Spark** + GitHub Pages).
-
----
-
-## Langkah 1 — Buat Jembatan Cloud Gratis (Firebase Realtime Database, ±2 Menit)
-
-1. Buka [https://console.firebase.google.com](https://console.firebase.google.com) dan login dengan akun Google.
-2. Klik **Create a project** (beri nama misal `hololearn-edu`, pakai paket gratis **Spark Plan**).
-3. Di menu sebelah kiri, klik **Build → Realtime Database → Create Database**.
-4. Pilih lokasi terdekat (**Singapore `asia-southeast1`**).
-5. Saat diminta Security Rules, pilih **Start in test mode** → klik **Enable**.
-   *(Pastikan di tab **Rules** nilainya mengizinkan read & write selama pengujian: `{ "rules": { ".read": true, ".write": true } }`)*
-6. Salin **URL Database** yang muncul di atas tabel, contohnya:
-   `https://hololearn-edu-default-rtdb.asia-southeast1.firebasedatabase.app`
+Karena link Firebase Realtime Database dan URL Vercel sudah tertanam permanen di website maupun di firmware ESP32-S3, pengguna **tidak perlu memasukkan link Firebase secara manual**.
 
 ---
 
-## Langkah 2 — Hubungkan Website ke Firebase
+## Cara Kerja Pengguna (5 Langkah Praktis)
 
-1. Buka website **`https://dikyaris.github.io/hololearn/`** dari laptop atau HP.
-2. Klik tombol **Hubungkan ESP32** di pojok kanan atas (atau ikon roda gigi → **Koneksi Perangkat & Cloud**).
-3. Isi 2 kolom wajib berikut:
-   - **ID Perangkat:** `HOLO-DEVICE-01`
-   - **URL Firebase Realtime Database:** tempel URL dari Langkah 1.
-4. Klik **Uji Koneksi Cloud** untuk memastikan status hijau (`Terhubung ke Firebase Realtime Database`).
-5. Klik **Simpan & Hubungkan**.
-   *(Tip: Klik **Salin Link Sinkron HP** jika ingin membuka link yang sama di HP tanpa mengetik ulang URL Firebase).*
+1. **Nyalakan ESP32-S3**  
+   Saat belum terhubung ke Wi-Fi rumah, ESP32 memancarkan Wi-Fi Access Point:
+   - **Nama Wi-Fi (SSID):** `Hololearn`
+   - **Password:** `hololearn123`
+2. **Sambungkan HP/Laptop ke Wi-Fi `Hololearn`**  
+   Lalu buka browser dan ketik alamat lokal:
+   - **`http://holo.local`** *(atau cadangan `http://192.168.4.1`)*
+3. **Masukkan Wi-Fi Rumah (2.4 GHz)**  
+   Pilih nama Wi-Fi rumah/internet dari hasil pemindaian (atau ketik manual), masukkan kata sandinya, lalu klik **Hubungkan & Masuk Web**.
+4. **Redirect Otomatis ke Web Vercel (`https://holooo.vercel.app`)**  
+   Begitu ESP32 terhubung ke Wi-Fi rumah, ESP32 menutup mode setup AP agar HP/Laptop kembali ke internet normal, lalu halaman `http://holo.local` otomatis mengalihkan browser ke **`https://holooo.vercel.app`**.
+5. **Siap Dikontrol Real-Time**  
+   Indikator di pojok kanan atas Web Vercel berubah menjadi **`ESP32 Online`** dan materi hologram, teks penjelasan, serta audio narasi langsung siap dikontrol.
+
+*(Jika suatu saat ingin mengganti Wi-Fi rumah saat ESP32 sudah online di jaringan yang sama, cukup buka **`http://holo.local/setup`**.)*
 
 ---
 
-## Langkah 3 — Upload Firmware ke ESP32-S3-WROOM-1-N16R8
+## Persiapan Upload Firmware ke ESP32-S3-WROOM-1-N16R8
 
-1. Buka **Arduino IDE** (versi 2.x disarankan).
-2. Jika belum ada board ESP32, masuk ke **File → Preferences**, tambahkan URL berikut di *Additional Boards Manager URLs*:
-   `https://espressif.github.io/arduino-esp32/package_esp32_index.json`
-   Lalu buka **Tools → Board → Boards Manager**, cari **esp32** (by Espressif Systems), dan klik **Install**.
-3. Install 2 library dari **Library Manager** (ikon buku di sidebar kiri):
+1. Buka **Arduino IDE** (versi 2.x disarankan) dengan **ESP32 Core versi 3.x** (`Boards Manager → esp32 by Espressif Systems`).
+2. Install **2 library** dari **Library Manager**:
+   - **`LovyanGFX`** (by lovyan03)
    - **`ArduinoJson`** (by Benoit Blanchon)
-   - **`Adafruit NeoPixel`** (by Adafruit)
-4. Buka file firmware di proyek ini:
+3. Buka file firmware di proyek ini:  
    `firmware/hololearn_esp32s3/hololearn_esp32s3.ino`
-5. Ubah 3 baris konfigurasi di bagian atas kode:
-   ```cpp
-   const char* WIFI_SSID         = "NAMA_WIFI_ANDA";
-   const char* WIFI_PASSWORD     = "PASSWORD_WIFI_ANDA";
-   const char* FIREBASE_RTDB_URL = "https://URL-FIREBASE-ANDA.firebasedatabase.app";
-   ```
-6. Colok ESP32-S3 ke laptop melalui port USB-C **UART / COM** (chip CH343P), lalu atur menu **Tools** persis seperti ini:
+4. Atur menu **Tools** di Arduino IDE:
    - **Board:** `ESP32S3 Dev Module`
-   - **Port:** `/dev/ttyACM0` atau `/dev/ttyUSB0` (di Linux) / `COMx` (di Windows)
    - **Flash Size:** `16MB (128Mb)`
-   - **PSRAM:** **`OPI PSRAM`** *(Wajib OPI / Octal untuk seri N16R8 agar tidak bootloop dan 8 MB PSRAM aktif)*
-   - **USB CDC On Boot:** `Disabled` jika memakai port UART/COM, atau `Enabled` jika memakai port USB-OTG native.
-7. Klik **Upload**. Setelah selesai, buka **Serial Monitor (`115200 baud`)**.
+   - **PSRAM:** **`OPI PSRAM`** *(Wajib OPI / Octal untuk seri N16R8)*
+   - **USB CDC On Boot:** `Enabled` (port USB native) atau `Disabled` (port UART CH343P)
+5. Klik **Upload**.
 
 ---
 
-## Langkah 4 — Uji Kontrol Real-Time (Board Saja)
-
-Begitu ESP32-S3 terhubung Wi-Fi:
-- Di website, indikator di pojok kanan atas otomatis berubah menjadi **`ESP32 Online`** (titik hijau berkedip).
-- Klik **Uji Kesiapan Perangkat** → LED RGB **GPIO 48** di board ESP32-S3 akan **berkedip biru 3 kali** dan website menampilkan latency asli (ms).
-- Pilih materi di website lalu klik **Tampilkan**:
-  - LED GPIO 48 berubah kuning sebentar (mengunduh media ke PSRAM) lalu **bernapas warna Cyan/Teal**.
-  - Serial Monitor menampilkan teks TFT-2, URL media, dan naskah narasi secara real-time.
-- Klik **Jeda** → LED menjadi **Hijau stabil**.
-- Klik **Bersihkan Layar** → LED berkedip **Ungu** lalu kembali ke hijau standby.
-
----
-
-## Langkah Lanjutan — Saat 2 Layar TFT & Speaker Sudah Dipasang
-
-Ketika komponen fisik sudah dirakit, cukup ubah `#define ENABLE_DUAL_TFT 1` dan `#define ENABLE_I2S_AUDIO 1` di file `.ino`, lalu install library `Adafruit GFX`, `Adafruit ILI9341`, `JPEGDEC`, dan `ESP32-audioI2S`.
+## Rangkaian Pin ESP32-S3 (Sesuai Hardware Fisik)
 
 | Komponen | Pin ESP32-S3 | Keterangan |
 | :--- | :--- | :--- |
-| **LED RGB Onboard** | `GPIO 48` | Sudah terhubung internal di board |
-| **TFT-1 & TFT-2 SPI** | `MOSI: 11`, `SCLK: 12`, `MISO: 13`, `DC: 9` | Jalur SPI dipakai bersama kedua layar |
-| **TFT-1 (Hologram)** | `CS: 10`, `RST: 14`, `VCC: 3.3V` | Mengarah ke akrilik pemantul |
-| **TFT-2 (Teks Poin)** | `CS: 21`, `RST: 47`, `VCC: 3.3V` | Mengarah ke siswa/audiens |
-| **Audio MAX98357A** | `BCLK: 4`, `LRC: 5`, `DIN: 6` | Gunakan catu daya `5V` eksternal / solder pad 5V |
-
-### Opsional: Upload Video MP4 Baru Tanpa Kartu Kredit
-Jika dosen ingin mengunggah file MP4 baru dari laptop/HP (di luar 4 materi bawaan & gambar baru), buat akun gratis **Cloudinary** (tanpa kartu kredit), buat **Upload Preset (Unsigned)**, lalu masukkan *Cloud Name* dan *Upload Preset* di bagian **Opsional** pada modal **Koneksi Perangkat & Cloud** di website. Video yang diunggah akan otomatis dikonversi ke `320×240 H.264 Baseline` untuk ESP32-S3.
+| **SPI Bersama (TFT)** | `SCK: 12`, `MOSI (SDI): 11` | Dipakai bersama oleh TFT 2.8" dan TFT 2.4" |
+| **TFT 2.8" (Hologram)** | `CS: 10`, `DC: 9`, `RST: 8` | Layar proyeksi piramida hologram |
+| **TFT 2.4" (Teks Poin)** | `CS: 5`, `DC: 6`, `RST: 7` | Menampilkan instruksi `http://holo.local` & ringkasan teks |
+| **Audio MAX98357A** | `BCLK: 15`, `LRC: 16`, `DIN: 17` | Catu daya `VIN: 5V`, `GND` |
+| **LED RGB Onboard** | `GPIO 48` | Indikator status Wi-Fi & pemutaran materi |

@@ -11,7 +11,7 @@ import {
 import { EducationalMaterial, FirebaseConfig, DeviceCommand, CommandType } from '../types';
 import { optimizeImageForHologram } from './videoValidator';
 
-export const PUBLIC_PAGES_BASE = 'https://dikyaris.github.io/hololearn/';
+export const PUBLIC_PAGES_BASE = 'https://holooo.vercel.app/';
 
 const BUILTIN_AUDIO_IDS = new Set([
   'mat_solarsystem_01',

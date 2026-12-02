@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useHolo } from '../../context/HoloContext';
 import { firebaseService, normalizeRtdbUrl, PUBLIC_PAGES_BASE } from '../../services/firebase';
+import { PERMANENT_FIREBASE_RTDB_URL, PERMANENT_DEVICE_ID } from '../../services/storageService';
 import {
   X,
   Wifi,
@@ -129,13 +130,15 @@ export const FirebaseConfigModal: React.FC = () => {
   const handleDisconnect = () => {
     saveFirebaseConfig({
       ...firebaseConfig,
-      databaseURL: '',
+      databaseURL: PERMANENT_FIREBASE_RTDB_URL,
+      deviceId: PERMANENT_DEVICE_ID,
       apiKey: '',
       projectId: '',
       storageBucket: '',
       databaseSecret: '',
-      isConfigured: false,
+      isConfigured: true,
     });
+    showToast('Dikembalikan ke link Firebase permanen');
     closeFirebaseModal();
   };
 

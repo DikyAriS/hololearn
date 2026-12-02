@@ -1,6 +1,10 @@
 import { EducationalMaterial, FirebaseConfig, HardwareLogEntry } from '../types';
 import { INITIAL_MATERIALS, summarizeToTftPoints } from '../data/initialMaterials';
 
+export const PERMANENT_FIREBASE_RTDB_URL =
+  'https://holo-d2288-default-rtdb.asia-southeast1.firebasedatabase.app';
+export const PERMANENT_DEVICE_ID = 'HOLO-DEVICE-01';
+
 const KEYS = {
   MATERIALS: 'hololearn_materials_v2',
   FIREBASE: 'hololearn_firebase_config_v2',
@@ -228,16 +232,16 @@ export const storageService = {
     const defaultCfg: FirebaseConfig = {
       apiKey: env.VITE_FIREBASE_API_KEY || '',
       authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || '',
-      databaseURL: env.VITE_FIREBASE_DATABASE_URL || '',
+      databaseURL: env.VITE_FIREBASE_DATABASE_URL || PERMANENT_FIREBASE_RTDB_URL,
       databaseSecret: '',
       projectId: env.VITE_FIREBASE_PROJECT_ID || '',
       storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || '',
       messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID || '',
       appId: env.VITE_FIREBASE_APP_ID || '',
-      deviceId: env.VITE_FIREBASE_DEVICE_ID || 'HOLO-DEVICE-01',
+      deviceId: env.VITE_FIREBASE_DEVICE_ID || PERMANENT_DEVICE_ID,
       cloudinaryCloudName: env.VITE_CLOUDINARY_CLOUD_NAME || '',
       cloudinaryUploadPreset: env.VITE_CLOUDINARY_UPLOAD_PRESET || '',
-      isConfigured: false,
+      isConfigured: true,
     };
 
     let merged: FirebaseConfig = { ...defaultCfg };
@@ -249,6 +253,13 @@ export const storageService = {
       }
     } catch {
       merged = { ...defaultCfg };
+    }
+
+    if (!merged.databaseURL || !merged.databaseURL.trim().startsWith('http')) {
+      merged.databaseURL = PERMANENT_FIREBASE_RTDB_URL;
+    }
+    if (!merged.deviceId || !merged.deviceId.trim()) {
+      merged.deviceId = PERMANENT_DEVICE_ID;
     }
 
     // Allow 1-click pairing via URL query params (?rtdb=...&device=...&cloud=...&preset=...)
